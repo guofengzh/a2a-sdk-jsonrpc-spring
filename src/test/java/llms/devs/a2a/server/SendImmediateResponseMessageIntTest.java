@@ -19,7 +19,8 @@ import org.springframework.context.annotation.Bean;
 
 import java.util.concurrent.CompletableFuture;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
+        properties = "spring.main.allow-bean-definition-overriding=true")
 public class SendImmediateResponseMessageIntTest {
     @Value("${server.port}")
     private int port;

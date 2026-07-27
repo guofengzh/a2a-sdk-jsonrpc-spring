@@ -5,6 +5,7 @@ import java.util.concurrent.Executor;
 import llms.devs.a2a.server.context.CallContextFactory;
 import llms.devs.a2a.server.context.DefaultCallContextFactory;
 import org.a2aproject.sdk.server.agentexecution.AgentExecutor;
+import org.a2aproject.sdk.server.agentexecution.RequestContext;
 import org.a2aproject.sdk.server.config.A2AConfigProvider;
 import org.a2aproject.sdk.server.config.DefaultValuesConfigProvider;
 import org.a2aproject.sdk.server.events.InMemoryQueueManager;
@@ -14,14 +15,11 @@ import org.a2aproject.sdk.server.events.QueueManager;
 import org.a2aproject.sdk.server.requesthandlers.DefaultRequestHandler;
 import org.a2aproject.sdk.server.requesthandlers.RequestHandler;
 import org.a2aproject.sdk.server.tasks.*;
-import org.a2aproject.sdk.spec.AgentCard;
-import org.a2aproject.sdk.spec.StreamingEventKind;
-import org.a2aproject.sdk.spec.Task;
+import org.a2aproject.sdk.spec.*;
 import org.a2aproject.sdk.transport.jsonrpc.handler.JSONRPCHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -87,9 +85,23 @@ public class A2AServerConfig {
 	}
 
 	@Bean
-	@ConditionalOnMissingBean
 	CallContextFactory callContextFactory() {
 		return new DefaultCallContextFactory();
 	}
 
+	// Placeholder bean registration
+	@Bean
+	public AgentExecutor agentExecutor() {
+		return new AgentExecutor() {
+			@Override
+			public void execute(RequestContext context, AgentEmitter emitter) throws A2AError {
+				throw new UnsupportedOperationError();
+			}
+
+			@Override
+			public void cancel(RequestContext context, AgentEmitter emitter) throws A2AError {
+				throw new UnsupportedOperationError();
+			}
+		};
+	}
 }

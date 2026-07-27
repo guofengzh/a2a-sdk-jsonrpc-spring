@@ -20,7 +20,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
+        properties = "spring.main.allow-bean-definition-overriding=true")
 public class SendLongRunningTaskMessageIntTest {
     @Value("${server.port}")
     private int port;
