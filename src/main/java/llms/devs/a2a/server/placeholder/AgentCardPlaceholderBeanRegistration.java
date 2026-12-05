@@ -18,7 +18,7 @@ public class AgentCardPlaceholderBeanRegistration {
     @Value("${server.port}")
     private int port;
 
-    //@Bean
+    @Bean
     @ConditionalOnMissingBean
     public AgentCard agentCard() {
         // NOTE: Transport validation will automatically check that transports specified

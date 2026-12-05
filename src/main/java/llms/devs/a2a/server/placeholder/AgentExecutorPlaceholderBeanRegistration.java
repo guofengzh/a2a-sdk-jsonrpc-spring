@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class AgentExecutorPlaceholderBeanRegistration {
 
-    //@Bean
+    @Bean
     @ConditionalOnMissingBean
     public AgentExecutor agentExecutor() {
         return new AgentExecutor() {
