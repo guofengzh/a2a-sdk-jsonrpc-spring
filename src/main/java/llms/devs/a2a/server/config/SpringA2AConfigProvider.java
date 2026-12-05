@@ -58,5 +58,4 @@ public class SpringA2AConfigProvider implements A2AConfigProvider {
 		}
 		return this.defaultValues.getOptionalValue(name);
 	}
-
 }

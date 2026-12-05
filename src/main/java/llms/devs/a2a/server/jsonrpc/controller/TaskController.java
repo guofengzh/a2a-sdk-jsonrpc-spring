@@ -98,5 +98,4 @@ public class TaskController {
 			throw new A2AError(-32603, "Internal error: " + e.getMessage(), null);
 		}
 	}
-
 }
