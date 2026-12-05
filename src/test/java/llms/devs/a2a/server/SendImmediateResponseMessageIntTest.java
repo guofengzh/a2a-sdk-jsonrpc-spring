@@ -10,6 +10,8 @@ import org.a2aproject.sdk.server.agentexecution.RequestContext;
 import org.a2aproject.sdk.server.tasks.AgentEmitter;
 import org.a2aproject.sdk.spec.A2AError;
 import org.a2aproject.sdk.spec.AgentCard;
+import org.a2aproject.sdk.spec.Part;
+import org.a2aproject.sdk.spec.TextPart;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
@@ -61,7 +64,8 @@ public class SendImmediateResponseMessageIntTest {
             return new AgentExecutor() {
                 @Override
                 public void execute(@NonNull RequestContext context, @NonNull AgentEmitter emitter) throws A2AError {
-                    emitter.sendMessage("Hello World");
+                    String userMessage = extractTextFromParts(context.getMessage().parts());
+                    emitter.sendMessage("Hello, " + userMessage);
                 }
 
                 @Override
@@ -70,5 +74,15 @@ public class SendImmediateResponseMessageIntTest {
                 }
             };
         }
+    }
+
+    private static String extractTextFromParts(List<Part<?>> parts) {
+        StringBuilder textBuilder = new StringBuilder();
+        for (Part<?> part : parts) {
+            if (part instanceof TextPart textPart) {
+                textBuilder.append(textPart.text());
+            }
+        }
+        return textBuilder.toString();
     }
 }

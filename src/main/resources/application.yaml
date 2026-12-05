@@ -1,9 +1,4 @@
-spring.application.name: demo
-
-logging:
-  level:
-    org.springframework.web: DEBUG
-    org.a2aproject.sdk: DEBUG
+spring.application.name: a2a-sdk-jsonrpc-spring
 
 server:
   servlet:
@@ -14,3 +9,8 @@ server:
 a2a:
   authorization:
     required: false
+
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.a2aproject.sdk: DEBUG
