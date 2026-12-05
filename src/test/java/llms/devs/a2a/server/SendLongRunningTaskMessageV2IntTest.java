@@ -31,25 +31,25 @@ public class SendLongRunningTaskMessageV2IntTest {
         AgentCard card = A2A.getAgentCard("http://localhost:" + port);
 
         final CompletableFuture<String> messageResponse = new CompletableFuture<>();
-        // 1. 使用 StringBuilder 累积接收到的流式文本分块
+        // 1. Use a StringBuilder to accumulate the full response text
         final StringBuilder fullResponse = new StringBuilder();
 
         List<BiConsumer<ClientEvent, AgentCard>> consumers = new ArrayList<>();
         consumers.add((event, agentCard) -> {
             if (event instanceof TaskUpdateEvent tue) {
-                // 2. 先处理并拼接当前事件中的 Artifact 分块
+                // 2. First, process and concatenate the artifact chunks from the current event.
                 if (tue.getUpdateEvent() instanceof TaskArtifactUpdateEvent update) {
                     Artifact artifact = update.artifact();
                     String chunkText = extractTextFromParts(artifact.parts());
-                    System.out.print(chunkText); // 实时打印流式输出效果
+                    System.out.println(chunkText); // Real-time streaming output effect
                     fullResponse.append(chunkText);
                 }
 
-                // 3. 再检查任务状态，只有当任务彻底完成或失败时才结束 Future
+                // 3. Check the task status again; only terminate the Future when the task has either fully completed or failed.
                 TaskState state = tue.getTask().status().state();
                 switch (state) {
                     case TaskState.TASK_STATE_SUBMITTED -> System.out.println("\nTask created");
-                    case TaskState.TASK_STATE_WORKING -> { /* 正在流式输出中 */ }
+                    case TaskState.TASK_STATE_WORKING -> { /* Streaming output in progress */ }
                     case TaskState.TASK_STATE_COMPLETED -> {
                         System.out.println("\nTask finished");
                         messageResponse.complete(fullResponse.toString());
@@ -90,22 +90,24 @@ public class SendLongRunningTaskMessageV2IntTest {
             return new AgentExecutor() {
                 @Override
                 public void execute(RequestContext context, AgentEmitter emitter) throws A2AError {
-                    // 1. 初始化并开始工作状态
+                    // 1. Initialize and begin operational state
                     if (context.getTask() == null) {
                         emitter.submit();
                     }
                     emitter.startWork();
 
-                    // 2. 模拟流式分块输出
+                    // 2. Simulate streaming chunked output
                     List<String> chunks = List.of("The ", "sun ", "is ", "shining ", "in Paris!");
                     for (int i = 0; i < chunks.size(); i++) {
+                        boolean isFirstChunk = (i == 0);
                         boolean isLastChunk = (i == chunks.size() - 1);
+
                         emitter.addArtifact(
                                 List.of(new TextPart(chunks.get(i))),
                                 "weather-stream-artifact",
                                 "Weather Forecast",
                                 null,
-                                true,
+                                !isFirstChunk, // The first block must be false; subsequent blocks are true.
                                 isLastChunk
                         );
                         try {
@@ -116,7 +118,7 @@ public class SendLongRunningTaskMessageV2IntTest {
                         }
                     }
 
-                    // 3. 标记任务完成
+                    // 3. Mark the task as complete
                     emitter.complete();
                 }
 
