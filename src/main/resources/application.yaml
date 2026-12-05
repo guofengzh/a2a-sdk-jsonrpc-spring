@@ -10,3 +10,7 @@ server:
     context-parameters:
       enableLoggingRequestDetails: true
   port: 8080
+
+a2a:
+  authorization:
+    required: false

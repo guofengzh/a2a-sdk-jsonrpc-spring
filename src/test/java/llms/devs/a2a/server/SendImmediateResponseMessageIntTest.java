@@ -10,7 +10,7 @@ import org.a2aproject.sdk.server.agentexecution.RequestContext;
 import org.a2aproject.sdk.server.tasks.AgentEmitter;
 import org.a2aproject.sdk.spec.A2AError;
 import org.a2aproject.sdk.spec.AgentCard;
-import org.a2aproject.sdk.spec.UnsupportedOperationError;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -60,13 +60,13 @@ public class SendImmediateResponseMessageIntTest {
         public AgentExecutor agentExecutor() {
             return new AgentExecutor() {
                 @Override
-                public void execute(RequestContext context, AgentEmitter emitter) throws A2AError {
+                public void execute(@NonNull RequestContext context, @NonNull AgentEmitter emitter) throws A2AError {
                     emitter.sendMessage("Hello World");
                 }
 
                 @Override
-                public void cancel(RequestContext context, AgentEmitter emitter) throws A2AError {
-                    throw new UnsupportedOperationError();
+                public void cancel(@NonNull RequestContext context, @NonNull AgentEmitter emitter) throws A2AError {
+                    emitter.cancel();
                 }
             };
         }

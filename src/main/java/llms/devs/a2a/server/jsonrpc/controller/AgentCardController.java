@@ -1,4 +1,4 @@
-package llms.devs.a2a.server.card;
+package llms.devs.a2a.server.jsonrpc.controller;
 
 import org.a2aproject.sdk.spec.AgentCard;
 import org.slf4j.Logger;

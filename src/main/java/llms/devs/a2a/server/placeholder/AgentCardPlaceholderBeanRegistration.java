@@ -1,7 +1,8 @@
-package llms.devs.a2a.server.card;
+package llms.devs.a2a.server.placeholder;
 
 import org.a2aproject.sdk.spec.*;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 
 @Configuration
-public class AgentCardConfig {
+public class AgentCardPlaceholderBeanRegistration {
 
     @Value("${agentcard.protocol:JSONRPC}")
     private String protocolStr;
@@ -17,7 +18,8 @@ public class AgentCardConfig {
     @Value("${server.port}")
     private int port;
 
-    @Bean
+    //@Bean
+    @ConditionalOnMissingBean
     public AgentCard agentCard() {
         // NOTE: Transport validation will automatically check that transports specified
         // in this AgentCard match those available on the classpath when handlers are initialized
