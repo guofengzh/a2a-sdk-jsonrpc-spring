@@ -38,6 +38,6 @@ Body:
 
 By default, the property `a2a.authorization.required=true`—located in the `resources/META-INF/a2a-defaults.properties` file within the `server-common` module of the `a2a-java` project—sets `DefaultRequestHandler.authorizationRequired` to `true`. Since `DefaultRequestHandler.initConfig` always enforces this `true` value, it cannot be disabled through standard configuration. To address this, we have defined `SpringA2AConfigProvider`, which overrides the default CDI (Jakarta Contexts and Dependency Injection) behavior in `a2a-java`, allowing the value of `a2a.authorization.required` to be determined via configuration in `application.yml`. If the property is not defined in `application.yml`, the default setting from `a2a-defaults.properties` is used.
 
-Operational Authorization
+## Operational Authorization
 
 The `authorizationProvider` (of type `TaskAuthorizationProvider`) verifies whether the request possesses the necessary operational authorization.
