@@ -1,6 +1,7 @@
 package llms.devs.a2a.server.jsonrpc.controller;
 
 import com.google.gson.JsonSyntaxException;
+import jakarta.servlet.http.HttpServletRequest;
 import llms.devs.a2a.server.context.CallContextFactory;
 import mutiny.zero.ZeroPublisher;
 import org.a2aproject.sdk.grpc.utils.JSONRPCUtils;
@@ -12,6 +13,7 @@ import org.a2aproject.sdk.server.util.async.AsyncUtils;
 import org.a2aproject.sdk.spec.*;
 import org.a2aproject.sdk.transport.jsonrpc.context.JSONRPCContextKeys;
 import org.a2aproject.sdk.transport.jsonrpc.handler.JSONRPCHandler;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,7 +60,7 @@ public class MessageController {
             produces = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<?> sendMessage(
-            ServerWebExchange exchange,
+            @NonNull HttpServletRequest httpServletRequest,
             @Nullable Authentication authentication,
             @PathVariable(required = false) String tenant,
             @RequestBody String jsonRpcMessage
@@ -67,7 +69,7 @@ public class MessageController {
 
         try {
             var request = JSONRPCUtils.parseRequestBody(jsonRpcMessage, null);
-            var context = callContextFactory.build(exchange, authentication, request.getMethod(), tenant);
+            var context = callContextFactory.build(httpServletRequest, authentication, request.getMethod(), tenant);
             context.getState().put(JSONRPCContextKeys.METHOD_NAME_KEY, request.getMethod());
 
             if (request instanceof NonStreamingJSONRPCRequest<?> jsonRpcRequest) {
@@ -101,14 +103,14 @@ public class MessageController {
             produces = MediaType.TEXT_EVENT_STREAM_VALUE
     )
     public ResponseEntity<?> sendMessageStreaming(
-            ServerWebExchange exchange,
+            @NonNull HttpServletRequest httpServletRequest,
             @Nullable Authentication authentication,
             @PathVariable(required = false) String tenant,
             @RequestBody String jsonRpcMessage
     ) {
         try {
             var request = JSONRPCUtils.parseRequestBody(jsonRpcMessage, tenant);
-            var context = callContextFactory.build(exchange, authentication, request.getMethod(), tenant);
+            var context = callContextFactory.build(httpServletRequest, authentication, request.getMethod(), tenant);
             context.getState().put(JSONRPCContextKeys.METHOD_NAME_KEY, request.getMethod());
 
             if (request instanceof StreamingJSONRPCRequest<?> streamingRequest) {

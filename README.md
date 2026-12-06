@@ -10,14 +10,16 @@ This project demonstrates how to integrate the [A2A Java SDK](https://github.com
 
 URL: `POST http://127.0.0.1:8080`
 
-Header: `Header: "A2A-Version: 1.0".`
+Header: 
+- `Header: "A2A-Version: 1.0".`
+- `"Accept: text/event-stream"`
 
 Body:
 ```json
 {
   "jsonrpc": "2.0",
   "id": "6e7bf51a-f364-42d7-a060-343da3cc4f43",
-  "method": "SendMessage",
+  "method": "SendStreamingMessage",
   "params": {
     "message": {
       "messageId": "messageId-1",
@@ -31,6 +33,7 @@ Body:
   }
 }
 ```
+>If `streaming` in `AgentCapabilities` is set to `false`, then `method` should be set to `SendMessage` rather than `SendStreamingMessage`.
 
 ## `Task not found (-32001)`
 

@@ -18,12 +18,12 @@ public class AgentExecutorPlaceholderBeanRegistration {
         return new AgentExecutor() {
             @Override
             public void execute(RequestContext context, AgentEmitter emitter) throws A2AError {
-                throw new UnsupportedOperationError();
+                emitter.sendMessage("Default agentExecutor is invoked");
             }
 
             @Override
             public void cancel(RequestContext context, AgentEmitter emitter) throws A2AError {
-                throw new UnsupportedOperationError();
+                emitter.cancel();
             }
         };
     }
