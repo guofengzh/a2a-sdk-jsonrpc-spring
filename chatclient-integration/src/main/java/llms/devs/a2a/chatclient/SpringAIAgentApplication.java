@@ -1,13 +1,13 @@
-package llms.devs.a2a.server;
+package llms.devs.a2a.chatclient;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class A2AServerApplication {
+public class SpringAIAgentApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(A2AServerApplication.class, args);
+		SpringApplication.run(SpringAIAgentApplication.class, args);
 	}
 
 }

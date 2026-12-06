@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.function.Consumer;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
         properties = "spring.main.allow-bean-definition-overriding=true")
+@ActiveProfiles("test")
 public class SendLongRunningTaskMessageIntTest {
     @Value("${server.port}")
     private int port;
@@ -31,28 +33,39 @@ public class SendLongRunningTaskMessageIntTest {
         AgentCard card = A2A.getAgentCard("http://localhost:" + port);
 
         final CompletableFuture<String> messageResponse = new CompletableFuture<>();
+        // 1. Use a StringBuilder to accumulate the full response text
+        final StringBuilder fullResponse = new StringBuilder();
 
-        // Create consumers list for handling client events
         List<BiConsumer<ClientEvent, AgentCard>> consumers = new ArrayList<>();
         consumers.add((event, agentCard) -> {
             if (event instanceof TaskUpdateEvent tue) {
-                TaskState state = tue.getTask().status().state();
-                switch (state) {
-                    case TaskState.TASK_STATE_SUBMITTED -> System.out.println("Task created");
-                    case TaskState.TASK_STATE_WORKING -> System.out.println("Agent is processing...");
-                    case TaskState.TASK_STATE_COMPLETED -> System.out.println("Task finished");
-                    case TaskState.TASK_STATE_FAILED -> System.err.println("Task failed: " + tue.getTask().status().message());
-                }
-
-                // Check for new artifacts
+                // 2. First, process and concatenate the artifact chunks from the current event.
                 if (tue.getUpdateEvent() instanceof TaskArtifactUpdateEvent update) {
                     Artifact artifact = update.artifact();
-                    messageResponse.complete(extractTextFromParts(artifact.parts()));
+                    String chunkText = extractTextFromParts(artifact.parts());
+                    System.out.println(chunkText); // Real-time streaming output effect
+                    fullResponse.append(chunkText);
+                }
+
+                // 3. Check the task status again; only terminate the Future when the task has either fully completed or failed.
+                TaskState state = tue.getTask().status().state();
+                switch (state) {
+                    case TaskState.TASK_STATE_SUBMITTED -> System.out.println("\nTask created");
+                    case TaskState.TASK_STATE_WORKING -> { /* Streaming output in progress */ }
+                    case TaskState.TASK_STATE_COMPLETED -> {
+                        System.out.println("\nTask finished");
+                        messageResponse.complete(fullResponse.toString());
+                    }
+                    case TaskState.TASK_STATE_FAILED -> {
+                        String errorMsg = "Task failed: " + tue.getTask().status().message();
+                        System.err.println("\n" + errorMsg);
+                        messageResponse.completeExceptionally(new RuntimeException(errorMsg));
+                    }
+                    default -> { }
                 }
             }
         });
 
-        // Create error handler for streaming errors
         Consumer<Throwable> streamingErrorHandler = (error) -> {
             System.err.println("Streaming error occurred: " + error.getMessage());
             error.printStackTrace();
@@ -68,7 +81,7 @@ public class SendLongRunningTaskMessageIntTest {
             client.sendMessage(A2A.toUserMessage("Process this data"));
 
             String responseText = messageResponse.get();
-            System.out.println("Response: " + responseText);
+            System.out.println("Final Response: " + responseText);
         }
     }
 
@@ -79,31 +92,40 @@ public class SendLongRunningTaskMessageIntTest {
             return new AgentExecutor() {
                 @Override
                 public void execute(RequestContext context, AgentEmitter emitter) throws A2AError {
+                    // 1. Initialize and begin operational state
                     if (context.getTask() == null) {
                         emitter.submit();
                     }
                     emitter.startWork();
 
-                    String userMessage = extractTextFromParts(context.getMessage().parts());
+                    // 2. Simulate streaming chunked output
+                    List<String> chunks = List.of("The ", "sun ", "is ", "shining ", "in Paris!");
+                    for (int i = 0; i < chunks.size(); i++) {
+                        boolean isFirstChunk = (i == 0);
+                        boolean isLastChunk = (i == chunks.size() - 1);
 
-                    emitter.addArtifact(List.of(new TextPart(userMessage + " - completed")));
+                        emitter.addArtifact(
+                                List.of(new TextPart(chunks.get(i))),
+                                "weather-stream-artifact",
+                                "Weather Forecast",
+                                null,
+                                !isFirstChunk, // The first block must be false; subsequent blocks are true.
+                                isLastChunk
+                        );
+                        try {
+                            Thread.sleep(300);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            throw new RuntimeException(e);
+                        }
+                    }
+
+                    // 3. Mark the task as complete
                     emitter.complete();
                 }
 
                 @Override
                 public void cancel(RequestContext context, AgentEmitter emitter) throws A2AError {
-                    final Task task = context.getTask();
-                    if (task == null) {
-                        emitter.cancel();
-                        return;
-                    }
-
-                    final TaskState state = task.status().state();
-                    if ( state == TaskState.TASK_STATE_CANCELED || state == TaskState.TASK_STATE_COMPLETED) {
-                        // task already canceled
-                        throw new TaskNotCancelableError();
-                    }
-
                     emitter.cancel();
                 }
             };
@@ -111,6 +133,7 @@ public class SendLongRunningTaskMessageIntTest {
     }
 
     private static String extractTextFromParts(List<Part<?>> parts) {
+        if (parts == null) return "";
         StringBuilder textBuilder = new StringBuilder();
         for (Part<?> part : parts) {
             if (part instanceof TextPart textPart) {
@@ -119,5 +142,4 @@ public class SendLongRunningTaskMessageIntTest {
         }
         return textBuilder.toString();
     }
-
 }

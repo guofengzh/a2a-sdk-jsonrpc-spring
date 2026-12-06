@@ -1,18 +1,17 @@
-package llms.devs.a2a.server;
+package llms.devs.a2a.chatclient;
 
 import org.a2aproject.sdk.A2A;
-import org.a2aproject.sdk.client.*;
+import org.a2aproject.sdk.client.Client;
+import org.a2aproject.sdk.client.ClientEvent;
+import org.a2aproject.sdk.client.TaskUpdateEvent;
 import org.a2aproject.sdk.client.transport.jsonrpc.JSONRPCTransport;
 import org.a2aproject.sdk.client.transport.jsonrpc.JSONRPCTransportConfigBuilder;
-import org.a2aproject.sdk.server.agentexecution.AgentExecutor;
-import org.a2aproject.sdk.server.agentexecution.RequestContext;
-import org.a2aproject.sdk.server.tasks.AgentEmitter;
 import org.a2aproject.sdk.spec.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +21,9 @@ import java.util.function.Consumer;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
         properties = "spring.main.allow-bean-definition-overriding=true")
-public class SendLongRunningTaskMessageV2IntTest {
+@ActiveProfiles("test")
+@Import(SpringAIAgentConfig.class)
+public class SpringAIAgentTest {
     @Value("${server.port}")
     private int port;
 
@@ -55,7 +56,9 @@ public class SendLongRunningTaskMessageV2IntTest {
                         messageResponse.complete(fullResponse.toString());
                     }
                     case TaskState.TASK_STATE_FAILED -> {
-                        String errorMsg = "Task failed: " + tue.getTask().status().message();
+                        Message statusMsg = tue.getTask().status().message();
+                        String detail = (statusMsg != null) ? extractTextFromParts(statusMsg.parts()) : "Unknown error";
+                        String errorMsg = "Task failed: " + detail;
                         System.err.println("\n" + errorMsg);
                         messageResponse.completeExceptionally(new RuntimeException(errorMsg));
                     }
@@ -76,57 +79,10 @@ public class SendLongRunningTaskMessageV2IntTest {
                 .streamingErrorHandler(streamingErrorHandler)
                 .build()) {
 
-            client.sendMessage(A2A.toUserMessage("Process this data"));
+            client.sendMessage(A2A.toUserMessage("Tell me a joke."));
 
             String responseText = messageResponse.get();
             System.out.println("Final Response: " + responseText);
-        }
-    }
-
-    @TestConfiguration
-    static class TestConfig {
-        @Bean
-        public AgentExecutor agentExecutor() {
-            return new AgentExecutor() {
-                @Override
-                public void execute(RequestContext context, AgentEmitter emitter) throws A2AError {
-                    // 1. Initialize and begin operational state
-                    if (context.getTask() == null) {
-                        emitter.submit();
-                    }
-                    emitter.startWork();
-
-                    // 2. Simulate streaming chunked output
-                    List<String> chunks = List.of("The ", "sun ", "is ", "shining ", "in Paris!");
-                    for (int i = 0; i < chunks.size(); i++) {
-                        boolean isFirstChunk = (i == 0);
-                        boolean isLastChunk = (i == chunks.size() - 1);
-
-                        emitter.addArtifact(
-                                List.of(new TextPart(chunks.get(i))),
-                                "weather-stream-artifact",
-                                "Weather Forecast",
-                                null,
-                                !isFirstChunk, // The first block must be false; subsequent blocks are true.
-                                isLastChunk
-                        );
-                        try {
-                            Thread.sleep(300);
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                            throw new RuntimeException(e);
-                        }
-                    }
-
-                    // 3. Mark the task as complete
-                    emitter.complete();
-                }
-
-                @Override
-                public void cancel(RequestContext context, AgentEmitter emitter) throws A2AError {
-                    emitter.cancel();
-                }
-            };
         }
     }
 
