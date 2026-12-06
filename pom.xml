@@ -48,6 +48,6 @@
 
 	<modules>
 		<module>a2a-server</module>
-		<module>chatclient-integration</module>
+		<module>spring-ai-integration</module>
 	</modules>
 </project>

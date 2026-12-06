@@ -9,7 +9,7 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>chatclient-integration</artifactId>
+    <artifactId>spring-ai-integration</artifactId>
 
     <dependencies>
         <dependency>

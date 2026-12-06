@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
         properties = "spring.main.allow-bean-definition-overriding=true")
 @ActiveProfiles("test")
-@Import(SpringAIAgentConfig.class)
+@Import({AgentCardConfig.class, AgentExecutorConfig.class})
 public class SpringAIAgentTest {
     @Value("${server.port}")
     private int port;
