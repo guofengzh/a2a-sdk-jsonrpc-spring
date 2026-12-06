@@ -41,9 +41,11 @@ Used as a library.
 
 Run tests to understand how it works.
 
-# chatclient-integration
+# spring-ai-integration
 
 A library for integrating Spring AI into `a2a-server`. 
+
+Using [stream-source](https://github.com/spring-projects-experimental/stream-source) to handle streaming responses.
 
 Under development.
 
