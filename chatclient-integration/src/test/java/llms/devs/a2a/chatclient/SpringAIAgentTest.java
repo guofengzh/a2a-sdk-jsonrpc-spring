@@ -16,8 +16,13 @@ import org.springframework.test.context.ActiveProfiles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
         properties = "spring.main.allow-bean-definition-overriding=true")
@@ -32,21 +37,18 @@ public class SpringAIAgentTest {
         AgentCard card = A2A.getAgentCard("http://localhost:" + port);
 
         final CompletableFuture<String> messageResponse = new CompletableFuture<>();
-        // 1. Use a StringBuilder to accumulate the full response text
         final StringBuilder fullResponse = new StringBuilder();
 
         List<BiConsumer<ClientEvent, AgentCard>> consumers = new ArrayList<>();
         consumers.add((event, agentCard) -> {
             if (event instanceof TaskUpdateEvent tue) {
-                // 2. First, process and concatenate the artifact chunks from the current event.
                 if (tue.getUpdateEvent() instanceof TaskArtifactUpdateEvent update) {
                     Artifact artifact = update.artifact();
                     String chunkText = extractTextFromParts(artifact.parts());
-                    System.out.println(chunkText); // Real-time streaming output effect
+                    System.out.print(chunkText);
                     fullResponse.append(chunkText);
                 }
 
-                // 3. Check the task status again; only terminate the Future when the task has either fully completed or failed.
                 TaskState state = tue.getTask().status().state();
                 switch (state) {
                     case TaskState.TASK_STATE_SUBMITTED -> System.out.println("\nTask created");
@@ -79,10 +81,19 @@ public class SpringAIAgentTest {
                 .streamingErrorHandler(streamingErrorHandler)
                 .build()) {
 
-            client.sendMessage(A2A.toUserMessage("Tell me a joke."));
+            client.sendMessage(A2A.toUserMessage("How do I create a REST controller in Spring boot 4?"));
 
-            String responseText = messageResponse.get();
+            // Timeout safeguard prevents indefinite hanging if the stream fails silently
+            String responseText;
+            try {
+                responseText = messageResponse.get(60, TimeUnit.SECONDS);
+            } catch (TimeoutException e) {
+                throw new AssertionError("Timed out waiting for A2A task completion after 60s. Partial output: " + fullResponse, e);
+            }
+
             System.out.println("Final Response: " + responseText);
+            assertNotNull(responseText);
+            assertFalse(responseText.isBlank(), "Expected non-empty response from LLM");
         }
     }
 
