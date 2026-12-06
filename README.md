@@ -1,6 +1,6 @@
 # Introduction
 
-This project demonstrates how to integrate the [A2A Java SDK](https://github.com/a2aproject/a2a-java) into Spring Boot 4 by leveraging its JSON-RPC bindings. For production use, please refer to the [spring-ai-a2a](https://github.com/spring-ai-community/spring-ai-a2a) project from the Spring AI community.
+This project demonstrates how to integrate the [A2A Java SDK](https://github.com/a2aproject/a2a-java) into Spring Boot 4 by leveraging its JSON-RPC bindings.
 
 ## Reference
 - [A2A Java SDK Quarkus Reference](https://github.com/a2aproject/a2a-java/tree/main/reference/jsonrpc)
