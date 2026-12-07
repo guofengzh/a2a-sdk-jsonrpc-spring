@@ -12,7 +12,7 @@ spring:
       api-key: ${N1N_API_KEY}
       base-url: https://llm-api.net/v1
       chat:
-        model: gemini-4-hydrogen
+        model: deepseek-v4.1-flash
         temperature: 0.7
 a2a:
   authorization:

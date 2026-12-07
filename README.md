@@ -6,35 +6,6 @@ This project demonstrates how to integrate the [A2A Java SDK](https://github.com
 - [A2A Java SDK Quarkus Reference](https://github.com/a2aproject/a2a-java/tree/main/reference/jsonrpc)
 - [A2A Java SDK for Spring Framework](https://github.com/goodfriend2ks/a2a-java-sdk-spring).
 
-## Basic
-
-Base URL: `POST http://127.0.0.1:8080`
-
-Header: 
-- `Header: "A2A-Version: 1.0".`
-- `"Accept: text/event-stream"`
-
-Body:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": "6e7bf51a-f364-42d7-a060-343da3cc4f43",
-  "method": "SendStreamingMessage",
-  "params": {
-    "message": {
-      "messageId": "messageId-1",
-      "role": "ROLE_USER",
-      "parts": [
-        {
-          "text": "Can you check systems?"
-        }
-      ]
-    }
-  }
-}
-```
->If `streaming` in `AgentCapabilities` is set to `false`, then `method` should be set to `SendMessage` rather than `SendStreamingMessage`.
-
 # a2a-server
 
 Used as a library.
@@ -50,6 +21,35 @@ Using [stream-source](https://github.com/spring-projects-experimental/stream-sou
 Under development.
 
 Run tests to understand how it works.
+
+Alternatively, run the application and then use a tool like Postman to perform testing:
+
+1. Base URL: `POST http://127.0.0.1:8080`
+
+2. Header:
+- `Header: "A2A-Version: 1.0".`
+- `"Accept: text/event-stream"`
+
+3. Body:
+```json
+{
+  "jsonrpc": "2.0",
+  "id": "6e7bf51a-f364-42d7-a060-343da3cc4f43",
+  "method": "SendStreamingMessage",
+  "params": {
+    "message": {
+      "messageId": "messageId-1",
+      "role": "ROLE_USER",
+      "parts": [
+        {
+          "text": "Tell us a fun fact about the Python programming language."
+        }
+      ]
+    }
+  }
+}
+```
+>Since `streaming` in `AgentCapabilities` is set to `true` (i.e., streaming is enabled), the method name in the request should be `SendStreamingMessage`. (If `streaming` is set to `false`, the method name should be `SendMessage`.)
 
 # TODO
 

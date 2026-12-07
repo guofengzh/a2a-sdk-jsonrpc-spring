@@ -1,4 +1,4 @@
-package llms.devs.a2a.chatclient;
+package llms.devs.a2a.spring.ai;
 
 import org.a2aproject.sdk.server.PublicAgentCard;
 import org.a2aproject.sdk.spec.AgentCapabilities;
@@ -8,12 +8,12 @@ import org.a2aproject.sdk.spec.AgentProvider;
 import org.a2aproject.sdk.spec.AgentSkill;
 import org.a2aproject.sdk.spec.TransportProtocol;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
-@TestConfiguration
+@Configuration
 public class AgentCardConfig {
 
     @Value("${server.port:8080}")

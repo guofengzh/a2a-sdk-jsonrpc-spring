@@ -1,4 +1,4 @@
-package llms.devs.a2a.chatclient;
+package llms.devs.a2a.spring.ai;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

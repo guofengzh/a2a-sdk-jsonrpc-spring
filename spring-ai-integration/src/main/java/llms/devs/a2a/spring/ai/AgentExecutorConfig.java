@@ -1,4 +1,4 @@
-package llms.devs.a2a.chatclient;
+package llms.devs.a2a.spring.ai;
 
 import io.spring.streamsource.Source;
 import org.a2aproject.sdk.server.agentexecution.AgentExecutor;
@@ -8,8 +8,8 @@ import org.a2aproject.sdk.spec.A2AError;
 import org.a2aproject.sdk.spec.Message;
 import org.a2aproject.sdk.spec.TextPart;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Flow;
 
-@TestConfiguration
+@Configuration
 public class AgentExecutorConfig {
 
     // Track active Sources so cancel() can close them directly
