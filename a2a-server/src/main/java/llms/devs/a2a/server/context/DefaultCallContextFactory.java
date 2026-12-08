@@ -11,6 +11,7 @@ import org.a2aproject.sdk.transport.jsonrpc.context.JSONRPCContextKeys;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 
 import java.util.Collections;
@@ -62,15 +63,18 @@ public class DefaultCallContextFactory implements CallContextFactory {
         );
     }
 
-    private User getUser(Authentication authentication) {
-        if (authentication == null || authentication.getPrincipal() == null) {
+    private User getUser(@Nullable Authentication authentication) {
+        if (authentication == null
+                || authentication.getPrincipal() == null
+                || authentication instanceof AnonymousAuthenticationToken
+                || !authentication.isAuthenticated()) {
             return UnauthenticatedUser.INSTANCE;
         }
 
         return new User() {
             @Override
             public boolean isAuthenticated() {
-                return authentication.isAuthenticated();
+                return true;
             }
 
             @Override

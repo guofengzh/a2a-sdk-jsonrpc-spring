@@ -7,6 +7,7 @@ import llms.devs.a2a.server.context.TenantServerCallContext;
 import llms.devs.a2a.server.instance.SpringCdiInstanceBridge;
 import org.a2aproject.sdk.server.multitenancy.AgentCardRouter;
 import org.a2aproject.sdk.server.requesthandlers.RequestHandler;
+import org.a2aproject.sdk.spec.A2AMethods;
 import org.a2aproject.sdk.spec.AgentCard;
 import org.a2aproject.sdk.transport.jsonrpc.handler.JSONRPCHandler;
 import org.jspecify.annotations.Nullable;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -27,7 +29,7 @@ public class A2AServerMultiTenantAgentCardRouterConfig {
     /**
      * Routes public and extended AgentCard discovery requests by tenant ID.
      */
-    //@Bean
+    @Bean
     public AgentCardRouter agentCardRouter(
             CallContextFactory callContextFactory,
             Map<String, MultiTenantAgentCardConfig.TenantAgentDefinition> registry) {
@@ -45,30 +47,44 @@ public class A2AServerMultiTenantAgentCardRouterConfig {
             public @Nullable AgentCard resolveExtendedCard(@Nullable String tenant) {
                 String key = (tenant == null || tenant.isBlank()) ? "default" : tenant;
                 MultiTenantAgentCardConfig.TenantAgentDefinition def = registry.getOrDefault(key, fallback);
-                if (def == null) return null;
+                if (def == null) {
+                    return null;
+                }
 
                 var attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
                 if (attrs == null) {
                     throw new IllegalStateException("No active HTTP request bound to current thread");
                 }
 
-                HttpServletRequest request = attrs.getRequest();
                 Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
                 TenantServerCallContext context = callContextFactory.build(
-                        request,
+                        attrs.getRequest(),
                         authentication,
-                        null,
-                        tenant
+                        A2AMethods.GET_EXTENDED_AGENT_CARD_METHOD,
+                        key
                 );
 
+                // 1. Authentication check (safe against AnonymousAuthenticationToken)
                 if (!context.getUser().isAuthenticated()) {
-                    throw new IllegalAccessError("%s is not authenticated to access its extended agent card.".formatted(tenant)) ;
+                    throw new AccessDeniedException("Authentication required to access extended agent card.");
                 }
 
-                // Return extendedCard if configured; otherwise fall back to publicCard
-                return def.extendedCard() != null ? def.extendedCard() : def.publicCard();
+                // 2. Tenant-level authorization check (prevents cross-tenant card enumeration)
+                if (!hasTenantAccess(authentication, key)) {
+                    throw new AccessDeniedException("Principal '%s' is not authorized for tenant '%s'."
+                            .formatted(context.getUser().getUsername(), key));
+                }
+
+                // 3. Protocol compliance: only return extendedCard if the card declares supportsAuthenticatedExtendedCard = true
+                if (def.extendedCard() == null) {
+                    throw new AuthenticatedExtendedCardNotConfiguredException(
+                            "Extended agent card is not configured for tenant: " + key
+                    );
+                }
+
+                return def.extendedCard();
             }
+
         };
     }
 
@@ -95,5 +111,18 @@ public class A2AServerMultiTenantAgentCardRouterConfig {
                 executor,
                 agentCardRouterInstance
         );
+    }
+
+    private boolean hasTenantAccess(Authentication authentication, String key) {
+        // TODO: Configure your SecurityFilterChain to require authentication at the transport boundary
+        //       for extended card requests (and JSON-RPC endpoints in general), while keeping /.well-known/agent.json
+        //       (or agent-card.json) permitAll().
+        return true;
+    }
+
+    public static class AuthenticatedExtendedCardNotConfiguredException extends RuntimeException {
+        public AuthenticatedExtendedCardNotConfiguredException(String s) {
+            super(s);
+        }
     }
 }

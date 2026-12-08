@@ -22,6 +22,10 @@ A general agent card registry is defined for registering agent cards for the mul
 
 A specific agent card router is defined to resolve the agent card for each tenant.
 
+BONUS: A2AServerMultiTenantAgentCardRouterConfig.resolveExtendedCard demonstrates how to secure the GetExtendedAgentCard endpoint.
+
+NOTE: No agent cards are used during testing.
+
 # Spring-ai-integration
 
 An example application using `a2a-server` and Spring AI.
@@ -59,10 +63,6 @@ Alternatively, run the application and then use a tool like Postman to perform t
 }
 ```
 >Since `streaming` in `AgentCapabilities` is set to `true` (i.e., streaming is enabled), the method name in the request should be `SendStreamingMessage`. (If `streaming` is set to `false`, the method name should be `SendMessage`.)
-
-# TODO
-
-`GetExtendedAgentCard` RPC operation.
 
 # `Task not found (-32001)`
 
