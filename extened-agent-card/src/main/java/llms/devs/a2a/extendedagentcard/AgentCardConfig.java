@@ -1,4 +1,4 @@
-package llms.devs.a2a.server;
+package llms.devs.a2a.extendedagentcard;
 
 import org.a2aproject.sdk.server.ExtendedAgentCard;
 import org.a2aproject.sdk.server.PublicAgentCard;
@@ -23,48 +23,38 @@ public class AgentCardConfig {
 
     @Bean
     @Primary
-    @PublicAgentCard // Marks this card for public discovery at /.well-known/agent-card.json
+    @PublicAgentCard
     public AgentCard publicAgentCard() {
         String agentUrl = "http://localhost:" + port;
 
-        // 1. Define provider metadata
-        AgentProvider provider = new AgentProvider("LLMs Devs", "https://github.com");
-
-        // 2. Enable SSE streaming and state history capabilities
+        // 1. Set extendedAgentCard(true) in capabilities so clients know they can fetch more after auth
         AgentCapabilities capabilities = AgentCapabilities.builder()
                 .streaming(true)
                 .pushNotifications(false)
                 .extendedAgentCard(true)
                 .build();
 
-        // 3. Define custom agent skills with tags and example prompts
-        AgentSkill generalChatSkill = AgentSkill.builder()
+        AgentSkill publicSkill = AgentSkill.builder()
                 .id("general_assistant")
                 .name("General AI Assistant")
-                .description("Answers questions, generates creative text, and explains technical topics via Spring AI.")
-                .tags(List.of("chat", "llm", "streaming", "spring-ai"))
-                .examples(List.of(
-                        "Tell me a joke.",
-                        "Write a detailed essay about the history of computing."
-                ))
+                .description("Answers general questions via Spring AI.")
+                .tags(List.of("chat", "public"))
                 .inputModes(List.of("text/plain"))
                 .outputModes(List.of("text/plain"))
                 .build();
 
-        // 4. Assemble the complete AgentCard
         return AgentCard.builder()
                 .name("Spring AI Streaming Agent")
-                .description("A Spring Boot A2A server powered by Spring AI ChatClient with real-time SSE streaming.")
+                .description("Public agent card with basic capabilities.")
                 .version("1.0.0")
-                .provider(provider)
-                .documentationUrl(agentUrl + "/docs")
+                .provider(new AgentProvider("LLMs Devs", "https://github.com"))
                 .supportedInterfaces(List.of(
                         new AgentInterface(TransportProtocol.JSONRPC.asString(), agentUrl)
                 ))
                 .capabilities(capabilities)
                 .defaultInputModes(List.of("text/plain"))
                 .defaultOutputModes(List.of("text/plain"))
-                .skills(List.of(generalChatSkill))
+                .skills(List.of(publicSkill))
                 .build();
     }
 

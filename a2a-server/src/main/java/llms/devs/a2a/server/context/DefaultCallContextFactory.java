@@ -28,12 +28,12 @@ public class DefaultCallContextFactory implements CallContextFactory {
         var user = getUser(authentication);
 
         var headerNames = Collections.list(request.getHeaderNames());
-        var headers = new HashMap<String, String>(headerNames.size(), 1.0F);
+        var headers = new java.util.TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
         for (var headerName : headerNames) {
-            var headerValue = request.getHeader(headerName);
+            var values = request.getHeaders(headerName);
             headers.put(
                     headerName,
-                    headerValue == null ? "" : headerValue
+                    values == null ? "" : String.join(",", Collections.list(values))
             );
         }
 

@@ -68,7 +68,7 @@ public class MessageController {
         LOGGER.debug("Handling non-streaming request");
 
         try {
-            var request = JSONRPCUtils.parseRequestBody(jsonRpcMessage, null);
+            var request = JSONRPCUtils.parseRequestBody(jsonRpcMessage, tenant);
             var context = callContextFactory.build(httpServletRequest, authentication, request.getMethod(), tenant);
             context.getState().put(JSONRPCContextKeys.METHOD_NAME_KEY, request.getMethod());
 
@@ -139,7 +139,7 @@ public class MessageController {
 
             return ResponseEntity.ok()
                     .contentType(MediaType.TEXT_EVENT_STREAM)
-                    .body(serializeResponse(error));
+                    .body(reactor.core.publisher.Flux.just(serializeResponse(error)));
         } finally {
             LOGGER.debug("Completed streaming request");
         }

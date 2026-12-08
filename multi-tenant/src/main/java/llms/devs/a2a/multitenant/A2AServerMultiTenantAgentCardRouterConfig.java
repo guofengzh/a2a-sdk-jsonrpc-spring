@@ -1,6 +1,9 @@
-package llms.devs.a2a.server.multipleagents;
+package llms.devs.a2a.multitenant;
 
 import jakarta.enterprise.inject.Instance;
+import jakarta.servlet.http.HttpServletRequest;
+import llms.devs.a2a.server.context.CallContextFactory;
+import llms.devs.a2a.server.context.TenantServerCallContext;
 import llms.devs.a2a.server.instance.SpringCdiInstanceBridge;
 import org.a2aproject.sdk.server.multitenancy.AgentCardRouter;
 import org.a2aproject.sdk.server.requesthandlers.RequestHandler;
@@ -9,34 +12,60 @@ import org.a2aproject.sdk.transport.jsonrpc.handler.JSONRPCHandler;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.Map;
 import java.util.concurrent.Executor;
 
-@TestConfiguration
-public class A2AServerMultiTenatConfig {
+@Configuration
+public class A2AServerMultiTenantAgentCardRouterConfig {
     /**
      * Routes public and extended AgentCard discovery requests by tenant ID.
      */
-    @Bean
-    public AgentCardRouter agentCardRouter(Map<String, MultiTenantAgentConfig.TenantAgentDefinition> registry) {
-        MultiTenantAgentConfig.TenantAgentDefinition fallback = registry.get("default");
+    //@Bean
+    public AgentCardRouter agentCardRouter(
+            CallContextFactory callContextFactory,
+            Map<String, MultiTenantAgentCardConfig.TenantAgentDefinition> registry) {
+        MultiTenantAgentCardConfig.TenantAgentDefinition fallback = registry.get("default");
 
         return new AgentCardRouter() {
             @Override
             public @Nullable AgentCard resolvePublicCard(@Nullable String tenant) {
                 String key = (tenant == null || tenant.isBlank()) ? "default" : tenant;
-                MultiTenantAgentConfig.TenantAgentDefinition def = registry.getOrDefault(key, fallback);
+                MultiTenantAgentCardConfig.TenantAgentDefinition def = registry.getOrDefault(key, fallback);
                 return def != null ? def.publicCard() : null;
             }
 
             @Override
             public @Nullable AgentCard resolveExtendedCard(@Nullable String tenant) {
                 String key = (tenant == null || tenant.isBlank()) ? "default" : tenant;
-                MultiTenantAgentConfig.TenantAgentDefinition def = registry.getOrDefault(key, fallback);
+                MultiTenantAgentCardConfig.TenantAgentDefinition def = registry.getOrDefault(key, fallback);
                 if (def == null) return null;
+
+                var attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+                if (attrs == null) {
+                    throw new IllegalStateException("No active HTTP request bound to current thread");
+                }
+
+                HttpServletRequest request = attrs.getRequest();
+                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+                TenantServerCallContext context = callContextFactory.build(
+                        request,
+                        authentication,
+                        null,
+                        tenant
+                );
+
+                if (!context.getUser().isAuthenticated()) {
+                    throw new IllegalAccessError("%s is not authenticated to access its extended agent card.".formatted(tenant)) ;
+                }
+
                 // Return extendedCard if configured; otherwise fall back to publicCard
                 return def.extendedCard() != null ? def.extendedCard() : def.publicCard();
             }
@@ -45,7 +74,7 @@ public class A2AServerMultiTenatConfig {
 
     @Bean
     JSONRPCHandler jsonrpcHandler(
-            Map<String, MultiTenantAgentConfig.TenantAgentDefinition> registry,
+            Map<String, MultiTenantAgentCardConfig.TenantAgentDefinition> registry,
             RequestHandler requestHandler,
             @Qualifier("a2aInternal") Executor executor,
             ObjectProvider<AgentCardRouter> agentCardRouterProvider

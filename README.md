@@ -12,7 +12,17 @@ Used as a library.
 
 Run tests to understand how it works.
 
-# spring-ai-integration
+# Extended Agent Card
+
+A specific agent card router is defined to resolve the public agent card and extended agent card.
+
+# Multi-agent
+
+A general agent card registry is defined for registering agent cards for the multiple tenants.
+
+A specific agent card router is defined to resolve the agent card for each tenant.
+
+# Spring-ai-integration
 
 An example application using `a2a-server` and Spring AI.
 

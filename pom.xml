@@ -48,6 +48,8 @@
 
 	<modules>
 		<module>a2a-server</module>
+		<module>extened-agent-card</module>
+		<module>multi-tenant</module>
 		<module>spring-ai-integration</module>
 	</modules>
 </project>

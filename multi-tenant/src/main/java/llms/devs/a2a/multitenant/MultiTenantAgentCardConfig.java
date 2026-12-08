@@ -1,18 +1,17 @@
-package llms.devs.a2a.server.multipleagents;
+package llms.devs.a2a.multitenant;
 
 import io.spring.streamsource.Source;
 import io.spring.streamsource.flow.FlowSourceAdapter;
 import org.a2aproject.sdk.server.agentexecution.AgentExecutor;
 import org.a2aproject.sdk.server.agentexecution.RequestContext;
-import org.a2aproject.sdk.server.multitenancy.AgentCardRouter;
 import org.a2aproject.sdk.server.tasks.AgentEmitter;
 import org.a2aproject.sdk.spec.*;
 import org.jspecify.annotations.Nullable;
 import org.reactivestreams.FlowAdapters;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
@@ -25,8 +24,8 @@ import java.util.concurrent.Flow;
  * This configuration registers multiple tenants (e.g., "default", "coding-agent", "travel-agent"),
  * each with its own system prompt, public AgentCard, and optional extended AgentCard.
  */
-@TestConfiguration
-public class MultiTenantAgentConfig {
+@Configuration
+public class MultiTenantAgentCardConfig {
 
     @Value("${server.port:8080}")
     private int port;
@@ -48,12 +47,13 @@ public class MultiTenantAgentConfig {
     public Map<String, TenantAgentDefinition> tenantAgentRegistry() {
         String baseUrl = "http://localhost:" + port;
 
-// Tenant 1: Default General Assistant
+        // Tenant 1: Default General Assistant
         TenantAgentDefinition defaultAgent = new TenantAgentDefinition(
                 "default",
                 "You are a helpful, concise general-purpose AI assistant.",
                 buildCard(
                         "General Assistant",
+                        "default",
                         "Handles general Q&A and everyday tasks.",
                         baseUrl,
                         false,
@@ -62,12 +62,13 @@ public class MultiTenantAgentConfig {
                 null
         );
 
-// Tenant 2: Coding Specialist
+        // Tenant 2: Coding Specialist
         TenantAgentDefinition codingAgent = new TenantAgentDefinition(
                 "coding-agent",
                 "You are a senior Java and Spring Boot architect. Provide clean, production-grade code with brief explanations.",
                 buildCard(
                         "Java & Spring Architect",
+                        "coding-agent",
                         "Specializes in Java 21+, Spring Boot, and A2A SDK development.",
                         baseUrl,
                         true,
@@ -75,6 +76,7 @@ public class MultiTenantAgentConfig {
                 ),
                 buildCard(
                         "Java & Spring Architect (Extended)",
+                        "coding-agent",
                         "Full access including security auditing and architecture reviews.",
                         baseUrl,
                         true,
@@ -85,12 +87,13 @@ public class MultiTenantAgentConfig {
                 )
         );
 
-// Tenant 3: Travel & Concierge Specialist
+        // Tenant 3: Travel & Concierge Specialist
         TenantAgentDefinition travelAgent = new TenantAgentDefinition(
                 "travel-agent",
                 "You are an expert travel planner. Give practical itineraries, local transit tips, and dining recommendations.",
                 buildCard(
                         "Travel Concierge",
+                        "travel-agent",
                         "Plans personalized itineraries and local travel advice.",
                         baseUrl,
                         false,
@@ -209,11 +212,13 @@ public class MultiTenantAgentConfig {
 
     private static AgentCard buildCard(
             String name,
+            String tenantId,
             String description,
             String url,
             boolean hasExtendedCard,
             List<AgentSkill> skills
     ) {
+        String tenantUrl = "default".equals(tenantId) ? url : url + "/" + tenantId;
         return AgentCard.builder()
                 .name(name)
                 .description(description)

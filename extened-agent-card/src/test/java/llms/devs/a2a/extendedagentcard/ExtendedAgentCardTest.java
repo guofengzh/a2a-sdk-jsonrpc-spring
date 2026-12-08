@@ -1,4 +1,4 @@
-package llms.devs.a2a.server;
+package llms.devs.a2a.extendedagentcard;
 
 import org.a2aproject.sdk.A2A;
 import org.a2aproject.sdk.client.Client;
@@ -9,15 +9,11 @@ import org.a2aproject.sdk.spec.AgentSkill;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
         properties = "spring.main.allow-bean-definition-overriding=true")
-@ActiveProfiles("test")
-@Import({AgentCardConfig.class})
 public class ExtendedAgentCardTest {
 
     @Value("${server.port}")

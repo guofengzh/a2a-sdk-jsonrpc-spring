@@ -1,0 +1,18 @@
+server:
+  servlet:
+    context-parameters:
+      enableLoggingRequestDetails: true
+  port: 8080
+
+spring:
+  application:
+    name: a2a-sdk-jsonrpc-extendedagentcard
+
+a2a:
+  authorization:
+    required: false
+
+logging:
+  level:
+    org.springframework.web: INFO
+    org.a2aproject.sdk: DEBUG
