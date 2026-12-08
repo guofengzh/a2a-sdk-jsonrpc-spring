@@ -6,7 +6,7 @@ server:
 
 spring:
   application:
-    name: 2a-sdk-jsonrpc-spring-chatclient-integration
+    name: a2a-sdk-jsonrpc-spring-integration
   ai:
     openai:
       api-key: ${N1N_API_KEY}
@@ -21,4 +21,4 @@ a2a:
 logging:
   level:
     org.springframework.web: INFO
-    org.a2aproject.sdk: INFO
+    org.a2aproject.sdk: DEBUG

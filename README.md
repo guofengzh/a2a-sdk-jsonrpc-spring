@@ -14,11 +14,10 @@ Run tests to understand how it works.
 
 # spring-ai-integration
 
-A library for integrating Spring AI into `a2a-server`. 
+An example application using `a2a-server` and Spring AI.
 
-Using [stream-source](https://github.com/spring-projects-experimental/stream-source) to handle streaming responses.
-
-Under development.
+Use **[stream-source](https://github.com/spring-projects-experimental/stream-source)—an imperative stream-processing library built specifically for virtual threads—** to handle streaming responses.
+>Project Reactor’s `Flux<T>` (returned by `ChatClient.stream()`) is an asynchronous, non-blocking (event-driven), functional stream type built upon the Reactive Streams specification.
 
 Run tests to understand how it works.
 

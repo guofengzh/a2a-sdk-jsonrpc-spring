@@ -1,16 +1,24 @@
-spring.application.name: a2a-sdk-jsonrpc-spring
-
 server:
   servlet:
     context-parameters:
       enableLoggingRequestDetails: true
   port: 8080
 
+spring:
+  application:
+    name: a2a-sdk-jsonrpc-spring-server
+  ai:
+    openai:
+      api-key: ${N1N_API_KEY}
+      base-url: https://llm-api.net/v1
+      chat:
+        model: deepseek-v4.1-flash
+        temperature: 0.7
 a2a:
   authorization:
     required: false
 
 logging:
   level:
-    org.springframework.web: DEBUG
+    org.springframework.web: INFO
     org.a2aproject.sdk: DEBUG
