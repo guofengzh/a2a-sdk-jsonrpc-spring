@@ -334,6 +334,7 @@ public class MessageController {
                     com.google.protobuf.Empty.getDefaultInstance();
             case SendMessageResponse r -> ProtoUtils.ToProto.taskOrMessage(r.getResult());
             case SendStreamingMessageResponse r -> ProtoUtils.ToProto.taskOrMessageStream(r.getResult());
+            case GetExtendedAgentCardResponse r -> ProtoUtils.ToProto.getExtendedCardResponse(r.getResult());
             default -> throw new IllegalArgumentException("Unknown response type: " + response.getClass().getName());
         };
     }
