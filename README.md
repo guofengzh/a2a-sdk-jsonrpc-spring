@@ -26,6 +26,10 @@ BONUS: A2AServerMultiTenantAgentCardRouterConfig.resolveExtendedCard demonstrate
 
 NOTE: No agent cards are used during testing.
 
+# Input Required
+
+The "input required" mechanism is driven by transitioning a task into the `TASK_STATE_INPUT_REQUIRED` state using `AgentEmitter.requiresInput(...)` on the server, and having the client reply using the exact same `taskId` and `contextId`.
+
 # Spring-ai-integration
 
 An example application using `a2a-server` and Spring AI.

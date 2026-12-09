@@ -12,9 +12,6 @@ import java.util.List;
 @Configuration
 public class AgentCardPlaceholderBeanRegistration {
 
-    @Value("${agentcard.protocol:JSONRPC}")
-    private String protocolStr;
-
     @Value("${server.port}")
     private int port;
 
