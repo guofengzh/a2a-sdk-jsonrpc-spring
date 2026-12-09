@@ -225,7 +225,7 @@ public class MultiTenantAgentCardConfig {
                 .version("1.0.0")
                 .provider(new AgentProvider("LLMs Devs", "https://github.com"))
                 .supportedInterfaces(List.of(
-                        new AgentInterface(TransportProtocol.JSONRPC.asString(), url)
+                        new AgentInterface(TransportProtocol.JSONRPC.asString(), tenantUrl)
                 ))
                 .capabilities(AgentCapabilities.builder()
                         .streaming(true)
