@@ -33,13 +33,16 @@ public class SpringAIAgentA2AAgentIntTest {
                 .outputConverter(String.class, (artifacts, ctx) -> artifacts.get(0).toString())
                 .build();
 
+        int n = 0;
+        String format = "%d: %s";
         try (AgentRun<String> run = agent.run("Weather in Paris?")) {
             Source<AgentEvent> events = run.events();
             while (events.receiveNext()) {
+                n++;
                 AgentEvent event = events.next();
-                System.out.println(event.toString());
-                if (event instanceof RunEvent.RunCompletedEvent e) {
-                    System.out.print("***: " + e.result().output());
+                System.out.println(format.formatted(n, event.toString()));
+                if (event instanceof AgentLifecycleEvent.AgentCompletedEvent e) {
+                    System.out.print("***: " + format.formatted(n, e.output().toString()));
                 }
             }
         }
