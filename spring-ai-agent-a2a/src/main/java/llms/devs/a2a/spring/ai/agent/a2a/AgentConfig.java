@@ -40,7 +40,7 @@ public class AgentConfig {
                 .build();
     }
 
-    @Bean
+    //@Bean
     public AgentExecutor agentExecutor() {
         return new AgentExecutor() {
             @Override
