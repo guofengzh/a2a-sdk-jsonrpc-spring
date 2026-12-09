@@ -8,6 +8,6 @@ import org.springframework.context.annotation.Configuration;
 public class AgentExecutorConfig {
     public AgentExecutor agentExecutor() {
 
-        new AgentExecutorAdapter(agent);
+        return new AgentExecutorAdapter(agent);
     }
 }
