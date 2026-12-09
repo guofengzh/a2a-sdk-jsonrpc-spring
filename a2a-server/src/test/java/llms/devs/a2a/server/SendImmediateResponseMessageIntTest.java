@@ -3,6 +3,8 @@ package llms.devs.a2a.server;
 import org.a2aproject.sdk.A2A;
 import org.a2aproject.sdk.client.Client;
 import org.a2aproject.sdk.client.MessageEvent;
+import org.a2aproject.sdk.client.http.A2ACardResolver;
+import org.a2aproject.sdk.client.http.JdkA2AHttpClient;
 import org.a2aproject.sdk.client.transport.jsonrpc.JSONRPCTransport;
 import org.a2aproject.sdk.client.transport.jsonrpc.JSONRPCTransportConfigBuilder;
 import org.a2aproject.sdk.server.agentexecution.AgentExecutor;
@@ -35,7 +37,11 @@ public class SendImmediateResponseMessageIntTest {
 
         final CompletableFuture<String> messageResponse = new CompletableFuture<>();
 
-        AgentCard card = A2A.getAgentCard("http://localhost:" + port);
+        A2ACardResolver resolver = A2ACardResolver.builder()
+                .baseUrl("http://localhost:" + port)
+                .httpClient(new JdkA2AHttpClient())
+                .build();
+        AgentCard card = resolver.getAgentCard();
 
         try (Client client = Client.builder(card)
                 .withTransport(JSONRPCTransport.class, new JSONRPCTransportConfigBuilder())
