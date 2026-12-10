@@ -13,10 +13,14 @@ import org.springframework.ai.agent.a2a.client.A2ARemoteAgent;
 import org.springframework.ai.agent.a2a.server.AgentExecutorAdapter;
 import org.springframework.ai.agent.a2a.server.ConvertingAgent;
 import org.springframework.ai.agent.checkpoint.CheckpointFeature;
+import org.springframework.ai.agent.checkpoint.CheckpointStore;
 import org.springframework.ai.agent.checkpoint.InMemoryCheckpointStore;
 import org.springframework.ai.agent.conversation.ConversationEvent;
+import org.springframework.ai.agent.graph.GraphAgent;
 import org.springframework.ai.agent.serialization.SerializableStorage;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.graph.Graph;
+import org.springframework.ai.graph.Node;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -136,32 +140,63 @@ public class DomainObjectInterruptionResumptionIntTest {
 
     public static class HardcodedTripPlannerAgent extends AbstractAgent<Trip, Itinerary> {
 
-        private static final SerializableStorage.Key<Trip> TRIP_STORAGE_KEY = SerializableStorage.Key.of("pendingTrip", new ParameterizedTypeReference<Trip>(){});
+        private static final SerializableStorage.Key<Trip> TRIP_STORAGE_KEY =
+                SerializableStorage.Key.of("pendingTrip", new ParameterizedTypeReference<>() {});
 
-        public HardcodedTripPlannerAgent() {
+        private final CheckpointStore checkpointStore;
+
+        public HardcodedTripPlannerAgent(CheckpointStore checkpointStore) {
             super("trip-planner", "Returns a sample itinerary for a given trip.",
                     new ParameterizedTypeReference<>() {},
                     new ParameterizedTypeReference<>() {},
                     Map.of(),
                     ExecutionPipeline.builder().build());
+            this.checkpointStore = checkpointStore;
         }
 
         @Override
         protected @NonNull Itinerary execute(@NonNull Trip trip, ExecutionContext context) {
-            // Save Trip into checkpointed SerializableStorage before interrupting
+            // 1. Store Trip in this subagent's SerializableStorage
             context.getStorage().set(TRIP_STORAGE_KEY, trip);
+
+            // 2. Build a ResumeState matching the ConvertingAgent ("delegate") -> HardcodedTripPlannerAgent hierarchy
+            ExecutionContext rootContext = context.getRoot();
+            ResumeState leafState = ResumeState.forLeaf(
+                    "approve-hotel",
+                    context.getConversation().toSerializedForm(context.getJsonMapper()),
+                    context.getStorage().toSerializedForm(),
+                    context.getUsage(),
+                    context.getJsonMapper().valueToTree(trip)
+            );
+            ResumeState rootState = ResumeState.forNonLeaf(
+                    "delegate",
+                    rootContext.getConversation().toSerializedForm(rootContext.getJsonMapper()),
+                    rootContext.getStorage().toSerializedForm(),
+                    leafState,
+                    rootContext.getUsage(),
+                    rootContext.getJsonMapper().nullNode()
+            );
+
+            // 3. Persist the snapshot so CheckpointFeature.onRunStart finds it on resume
+            this.checkpointStore.save(context.getRunId(), rootState);
+
             throw new InteractionRequiredException(
-                    new HotelApprovalRequest("Grand Hotel", 250), context.getRunId(), context.getPath()
+                    new HotelApprovalRequest("Grand Hotel", 250),
+                    context.getRunId(),
+                    context.getPath()
             );
         }
 
         @Override
         protected @NonNull Itinerary resume(ExecutionContext context) {
-            // Restore Trip from checkpointed storage and consume typed HotelApprovalResponse
+            // 1. Restore the leaf ResumeState (automatically populates context.getStorage())
+            context.restoreResumeState(ResumeState.class);
+
+            // 2. Read Trip back from restored storage and consume the typed resume value
             Trip trip = context.getStorage().get(TRIP_STORAGE_KEY);
             HotelApprovalResponse decision = context.consumeResumeValue(new ParameterizedTypeReference<>() {});
 
-            assertNotNull(trip, "Restored trip from storage must not be null");
+            assertNotNull(trip, "Restored trip must not be null");
             assertNotNull(decision, "Resume value must not be null");
 
             return new Itinerary(
@@ -178,7 +213,8 @@ public class DomainObjectInterruptionResumptionIntTest {
     public static class AgentExecutorConfig {
         @Bean
         public AgentExecutor agentExecutor() {
-            Agent<Trip, Itinerary> plannerAgent = new HardcodedTripPlannerAgent();
+            CheckpointStore checkpointStore = new InMemoryCheckpointStore();
+            Agent<Trip, Itinerary> plannerAgent = new HardcodedTripPlannerAgent(checkpointStore);
             JsonMapper jsonMapper = new JsonMapper();
 
             Agent<List<Part<?>>, List<Artifact>> a2aAgent = ConvertingAgent.builder(plannerAgent)
@@ -192,7 +228,7 @@ public class DomainObjectInterruptionResumptionIntTest {
                         }
                         throw new IllegalArgumentException("Unsupported part: " + first.getClass().getSimpleName());
                     })
-                    .enable(new CheckpointFeature(new InMemoryCheckpointStore()))
+                    .enable(new CheckpointFeature(checkpointStore))
                     .resumeValueConverter((parts, ctx) ->
                             jsonMapper.convertValue(((DataPart) parts.get(0)).data(), HotelApprovalResponse.class))
                     .build();
