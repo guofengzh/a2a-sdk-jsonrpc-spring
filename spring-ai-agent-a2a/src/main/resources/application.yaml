@@ -6,7 +6,7 @@ server:
 
 spring:
   application:
-    name: a2a-sdk-jsonrpc-spring-input-required
+    name: a2a-sdk-jsonrpc-spring-agent-a2a
   ai:
     openai:
       api-key: ${N1N_API_KEY}
