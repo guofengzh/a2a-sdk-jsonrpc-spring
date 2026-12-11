@@ -214,7 +214,7 @@ public class MultiturnInterruptionsWithJsonTypeIntTest {
                         }
                         throw new IllegalArgumentException("Unsupported part: " + first.getClass().getSimpleName());
                     })
-                    .enable(new CheckpointFeature(checkpointStore))
+                    //.enable(new CheckpointFeature(checkpointStore))
                     .enable(new ResumableCheckpointFeature(checkpointStore))
                     .resumeValueConverter((parts, ctx) -> {
                         DataPart dataPart = (DataPart) parts.get(0);
