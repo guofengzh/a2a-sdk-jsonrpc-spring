@@ -8,7 +8,6 @@ import org.a2aproject.sdk.spec.*;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.agent.*;
-import org.springframework.ai.agent.a2a.client.A2AClientEvent;
 import org.springframework.ai.agent.a2a.client.A2ARemoteAgent;
 import org.springframework.ai.agent.a2a.server.AgentExecutorAdapter;
 import org.springframework.ai.agent.a2a.server.ConvertingAgent;
