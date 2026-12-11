@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
         properties = "spring.main.allow-bean-definition-overriding=true")
 @ActiveProfiles("test")
-public class InteractionCheckpointIntTest {
+public class InteractionCheckpointFeatureIntTest {
 
     @Value("${server.port}")
     private int port;
