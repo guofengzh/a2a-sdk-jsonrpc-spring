@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>llms-for-devs</groupId>
+        <groupId>llm.dev</groupId>
         <artifactId>a2a-sdk-jsonrpc-spring</artifactId>
         <version>${revision}</version>
         <relativePath>../pom.xml</relativePath>
@@ -13,7 +13,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>llms-for-devs</groupId>
+            <groupId>llm.dev</groupId>
             <artifactId>a2a-server</artifactId>
             <version>${project.version}</version>
         </dependency>
