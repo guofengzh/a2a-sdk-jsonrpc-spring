@@ -16,7 +16,6 @@
         <org.a2aproject.sdk.version>1.5.0.Final</org.a2aproject.sdk.version>
         <spring-boot.version>4.2.0</spring-boot.version>
         <spring-ai.version>2.1.0</spring-ai.version>
-        <spring-ai-agent.version>0.8.0</spring-ai-agent.version>
         <stream-source.version>0.8.0</stream-source.version>
 
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
@@ -44,26 +43,6 @@
                 <groupId>io.spring.streamsource</groupId>
                 <artifactId>stream-source</artifactId>
                 <version>${stream-source.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.experimental.ai</groupId>
-                <artifactId>spring-ai-agent-a2a-client</artifactId>
-                <version>${spring-ai-agent.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.experimental.ai</groupId>
-                <artifactId>spring-ai-agent-a2a-server</artifactId>
-                <version>${spring-ai-agent.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.experimental.ai</groupId>
-                <artifactId>spring-ai-agent-checkpoint</artifactId>
-                <version>${spring-ai-agent.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.experimental.ai</groupId>
-                <artifactId>spring-ai-agent-session</artifactId>
-                <version>${spring-ai-agent.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
