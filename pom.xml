@@ -75,5 +75,6 @@
 		<module>spring-ai-integration</module>
 		<module>input-required</module>
 		<module>spring-ai-agent-a2a</module>
+		<module>spring-ai-agent-chatclient</module>
 	</modules>
 </project>
