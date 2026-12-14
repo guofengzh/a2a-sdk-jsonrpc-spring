@@ -74,6 +74,5 @@
 		<module>multi-tenant</module>
 		<module>spring-ai-integration</module>
 		<module>input-required</module>
-		<module>spring-ai-agent-a2a</module>
 	</modules>
 </project>
